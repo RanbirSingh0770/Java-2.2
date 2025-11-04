@@ -1,0 +1,63 @@
+import java.io.*;
+import java.util.*;
+
+class Student implements Serializable {
+    Integer id;         // Autoboxing
+    String name;
+    Double marks;       // Autoboxing
+
+    Student(int id, String name, double marks) {
+        this.id = id;        // Autoboxing
+        this.name = name;
+        this.marks = marks;  // Autoboxing
+    }
+
+    @Override
+    public String toString() {
+        return id+"  "+name+"  "+marks;
+    }
+}
+
+public class Main {
+
+    static final String fileName = "students.dat";
+
+    public static void main(String[] args) throws Exception {
+
+        // Creating sample students objects
+        List<Student> list = new ArrayList<>();
+        list.add(new Student(1,"Rahul",85.5));
+        list.add(new Student(2,"Aman",92.0));
+        list.add(new Student(3,"Riya",78.45));
+        list.add(new Student(4,"Neha",88.9));
+
+        // ============== SERIALIZATION (Saving Object to File) ==========
+        ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(fileName));
+        out.writeObject(list);
+        out.close();
+        System.out.println("Data saved to file.");
+
+        // ============== DESERIALIZATION (Reading Object from File) =====
+        ObjectInputStream in = new ObjectInputStream(new FileInputStream(fileName));
+        List<Student> newList = (List<Student>)in.readObject();
+        in.close();
+
+        System.out.println("\nData Loaded from File:");
+        newList.forEach(System.out::println);
+
+        // ============== Efficient Data Processing =====================
+
+        System.out.println("\nSorted by Marks (High -> Low):");
+        newList.sort((a,b)->Double.compare(b.marks, a.marks));
+        newList.forEach(System.out::println);
+
+        // find topper (max marks)
+        Student topper = Collections.max(newList, Comparator.comparing(s -> s.marks));
+        System.out.println("\nTopper: "+topper);
+
+        // find student by id (search)
+        int searchId = 3; // unboxing running here
+        Student s = newList.stream().filter(st->st.id == searchId).findFirst().orElse(null);
+        System.out.println("\nSearch Result: "+s);
+    }
+}
